@@ -93,6 +93,7 @@ const getAllProjects = async (req, res) => {
         name: eachProject.name,
         description: eachProject.description,
         cloudinary_image_id: eachProject.cloudinary_image_id,
+        cloudinary_image_url: eachProject.cloudinary_image_url,
         github_url: eachProject.github_url,
         website_url: eachProject.website_url,
         technolgies: eachProject.technolgies,

@@ -17,6 +17,7 @@ const projectSchema = new Schema(
       type: String,
       default: null,
     },
+    cloudinary_image_url: String,
     github_url: {
       required: true,
       type: String,

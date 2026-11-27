@@ -86,7 +86,6 @@ const authorizeUser = async (req, res, next) => {
 
 const authorizeUserForProjects = async (req, res, next) => {
   const authHeader = req?.headers["authorization"];
-  console.log("authHeader", authHeader);
   if (authHeader) {
     const token = authHeader?.split(" ")[1];
     if (!token || token !== process.env.PROJECT_ACCESS_TOKEN) {

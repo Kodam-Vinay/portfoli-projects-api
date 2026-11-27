@@ -71,7 +71,35 @@ const deleteContactDetails = async (req, res) => {
   }
 };
 
+// Admin entries are stored directly. Email delivery belongs to the public form.
+const saveAdminContact = async (req, res) => {
+  const fields = {};
+  for (const key of ["name", "email", "title", "message"]) {
+    if (typeof req.body?.[key] !== "string" || !req.body[key].trim()) {
+      return res.status(400).json({ message: "Complete all contact fields." });
+    }
+    fields[key] = req.body[key].trim();
+  }
+  if (!validator.isEmail(fields.email)) {
+    return res.status(400).json({ message: "Enter a valid email address." });
+  }
+  try {
+    if (!req.params.id) {
+      const data = await ContactModel.create(fields);
+      return res.status(201).json({ status: true, data });
+    }
+    const data = await ContactModel.findByIdAndUpdate(req.params.id, fields, {
+      new: true, runValidators: true,
+    });
+    if (!data) return res.status(404).json({ message: "Contact not found." });
+    return res.json({ status: true, data });
+  } catch (error) {
+    return res.status(error.name === "CastError" ? 400 : 500).json({ message: "Unable to save contact." });
+  }
+};
+
 module.exports = {
+  saveAdminContact,
   postContactDetails,
   getContactsDetails,
   deleteContactDetails,

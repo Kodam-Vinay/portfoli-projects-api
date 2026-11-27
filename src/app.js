@@ -4,24 +4,28 @@ const jwt = require("jsonwebtoken");
 const cors = require("cors");
 const projectRouter = require("./Routes/projectRouter");
 const contactRouter = require("./Routes/contactRouter");
+const contentRouter = require("./Routes/contentRouter");
+const mediaRouter = require("./Routes/mediaRouter");
 
 const logRequest = require("./middleware/logRequest");
 
 const app = express();
 app.use(logRequest);
-app.use(express.json());
 
 app.use(
   cors({
     origin: "*",
   })
 );
+app.use("/api/media", mediaRouter);
+app.use(express.json());
 const port = process.env.PORT || 8001;
 
 app.get("/", (req, res) => res.json({ status: "ok" }));
 
 app.use("/api/projects", projectRouter);
 app.use("/api/contacts", contactRouter);
+app.use("/api/content", contentRouter);
 
 app.post("/api/users/login", async (req, res) => {
   try {
