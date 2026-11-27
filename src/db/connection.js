@@ -1,13 +1,24 @@
 const mongoose = require("mongoose");
-require("dotenv").config();
 
-const DB_URL = process.env.DB_URL;
+let pendingConnection;
 
-mongoose
-  .connect(DB_URL)
-  .then(() => {
-    console.log("connected");
-  })
-  .catch((err) => {
-    throw new Error(err);
-  });
+async function requireDatabase(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      if (!pendingConnection) {
+        pendingConnection = mongoose.connect(process.env.DB_URL, {
+          serverSelectionTimeoutMS: 5000,
+        }).finally(() => {
+          pendingConnection = undefined;
+        });
+      }
+      await pendingConnection;
+    }
+  } catch (error) {
+    console.error("MongoDB connection failed", error.name);
+    return res.status(503).json({ status: false, message: "Database unavailable" });
+  }
+  next();
+}
+
+module.exports = requireDatabase;

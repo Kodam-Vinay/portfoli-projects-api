@@ -1,6 +1,4 @@
 {
-  "version": 2,
-  "name": "vinay-portfolio-api",
-  "builds": [{ "src": "src/app.js", "use": "@vercel/node" }],
-  "routes": [{ "src": "/(.*)", "dest": "src/app.js" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express"
 }

@@ -7,12 +7,13 @@ const {
   updateProject,
 } = require("../controllers/projectController");
 const { authorizeUser, authorizeUserForProjects } = require("../utils/helper");
+const requireDatabase = require("../db/connection");
 const router = express.Router();
 
-router.post("/upload", authorizeUser, uploadProject);
-router.put("/:id", authorizeUser, updateProject);
-router.get("/all", authorizeUserForProjects, getAllProjects);
-router.get("/:id", authorizeUserForProjects, getProject);
-router.delete("/:id", authorizeUser, deleteProject);
+router.post("/upload", authorizeUser, requireDatabase, uploadProject);
+router.put("/:id", authorizeUser, requireDatabase, updateProject);
+router.get("/all", authorizeUserForProjects, requireDatabase, getAllProjects);
+router.get("/:id", authorizeUserForProjects, requireDatabase, getProject);
+router.delete("/:id", authorizeUser, requireDatabase, deleteProject);
 
 module.exports = router;

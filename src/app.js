@@ -1,12 +1,14 @@
 require("dotenv").config();
 const express = require("express");
 const jwt = require("jsonwebtoken");
-require("./db/connection");
 const cors = require("cors");
 const projectRouter = require("./Routes/projectRouter");
 const contactRouter = require("./Routes/contactRouter");
 
+const logRequest = require("./middleware/logRequest");
+
 const app = express();
+app.use(logRequest);
 app.use(express.json());
 
 app.use(
@@ -16,6 +18,8 @@ app.use(
 );
 const port = process.env.PORT || 8001;
 
+app.get("/", (req, res) => res.json({ status: "ok" }));
+
 app.use("/api/projects", projectRouter);
 app.use("/api/contacts", contactRouter);
 
@@ -24,10 +28,11 @@ app.post("/api/users/login", async (req, res) => {
     const userDetails = req.body;
     const { user_name, password } = userDetails;
     if (
+      user_name && password &&
       user_name === process.env.USER_NAME &&
       password === process.env.PASSWORD
     ) {
-      const jwtToken = await jwt.sign(userDetails, process.env.SECRET_KEY);
+      const jwtToken = await jwt.sign({ user_name }, process.env.SECRET_KEY);
       res.status(200).send({
         status: true,
         message: "Login SuccessFul",
@@ -44,6 +49,10 @@ app.post("/api/users/login", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`server running at port ${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`server running at port ${port}`);
+  });
+}
+
+module.exports = app;
